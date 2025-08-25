@@ -1,0 +1,22 @@
+[
+    {"question": "admission", "answer": "Admissions start in June. Apply online at www.college.com/admissions."},
+    {"question": "library", "answer": "The library is open from 8 AM to 8 PM on weekdays."},
+    {"question": "transport", "answer": "College buses run on multiple routes covering most parts of the city."},
+    {"question": "courses", "answer": "We offer B.Tech, M.Tech, and PhD programs in various specializations."},
+    {"question": "fees", "answer": "Tuition fees vary depending on the course. Please check the official website."},
+    {"question": "hostel", "answer": "Hostel facilities are available with separate accommodations for boys and girls."},
+    {"question": "canteen", "answer": "The college canteen serves breakfast, lunch, and snacks from 8 AM to 6 PM."},
+    {"question": "sports", "answer": "The college offers facilities for cricket, football, badminton, basketball, and more."},
+    {"question": "placement", "answer": "Placement cell assists students in internships and job opportunities. Top companies visit annually."},
+    {"question": "scholarship", "answer": "Various merit-based and need-based scholarships are available. Check the website for eligibility."},
+    {"question": "faculty", "answer": "The college has experienced faculty members across all departments."},
+    {"question": "events", "answer": "Cultural and technical events are organized every semester."},
+    {"question": "hostel fees", "answer": "Hostel fees vary by room type and facilities. Check the official hostel page for details."},
+    {"question": "exam schedule", "answer": "Exam schedules are published on the college website at the start of each semester."},
+    {"question": "sports quota", "answer": "Sports quota admissions are available for outstanding athletes. Details on the admissions page."},
+    {"question": "contact", "answer": "You can contact the college at info@college.com or call 080-12345678."},
+    {"question": "website", "answer": "Official college website is www.college.com."},
+    {"question": "labs", "answer": "Computer, Physics, Chemistry, and Electronics labs are available with modern equipment."},
+    {"question": "clubs", "answer": "There are coding, robotics, music, drama, and debate clubs for students to join."},
+    {"question": "internship", "answer": "The placement cell provides internship opportunities with industry partners."}
+]

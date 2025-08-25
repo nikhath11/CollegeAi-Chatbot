@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Chatbot</title>
+<style>
+body { font-family: 'Segoe UI', sans-serif; margin:0; padding:0;
+       display:flex; justify-content:center; align-items:center;
+       height:100vh; background: linear-gradient(135deg, #74ebd5, #ACB6E5); overflow:hidden; }
+body::before {
+    content:""; position:absolute; width:200%; height:200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.2) 20%, transparent 20%),
+               radial-gradient(circle, rgba(255,255,255,0.2) 20%, transparent 20%);
+    background-position:0 0,50px 50px; background-size:100px 100px;
+    animation: moveBG 20s linear infinite; z-index:-1;
+}
+@keyframes moveBG {0%{background-position:0 0,50px 50%;}100%{background-position:100px 100px,150px 150px;}}
+
+#chat-container { width:420px; padding:20px; border-radius:15px; box-shadow:0 8px 30px rgba(0,0,0,0.3);
+                  display:flex; flex-direction:column; background: rgba(255,255,255,0.95); position: relative; }
+
+#chat-box { height:350px; overflow-y:auto; border-radius:15px; padding:10px; margin-bottom:10px; border:1px solid #ccc; background: rgba(245,245,245,0.9); }
+
+.message { margin:8px 0; padding:12px 18px; border-radius:25px; max-width:75%; word-wrap:break-word; opacity:0; animation: fadeInSlide 0.5s forwards; display:flex; align-items:center; gap:8px; }
+.user { background:#007bff; color:#fff; align-self:flex-end; justify-content:flex-end; }
+.bot { background:#e0e0e0; color:#333; align-self:flex-start; justify-content:flex-start; }
+@keyframes fadeInSlide {0%{opacity:0; transform:translateY(20px);}100%{opacity:1; transform:translateY(0);} }
+
+.bot-avatar { width:30px; height:30px; border-radius:50%; background:#ffc107; animation:bounce 1s infinite alternate; }
+@keyframes bounce {0%{transform:translateY(0);}100%{transform:translateY(-8px);}}
+
+.typing-dots span { display:inline-block; width:6px; height:6px; margin:0 2px; background:#555; border-radius:50%; animation: blink 1s infinite alternate; }
+.typing-dots span:nth-child(2) { animation-delay:0.2s; }
+.typing-dots span:nth-child(3) { animation-delay:0.4s; }
+@keyframes blink {0%{opacity:0.2;}100%{opacity:1;}}
+
+#input-container { display:flex; }
+#message-input { flex:1; padding:12px; border-radius:25px; border:1px solid #ccc; outline:none; }
+#send-btn,#reset-btn,#voice-btn { margin-left:8px; padding:12px 20px; border:none; border-radius:25px; cursor:pointer; transition:0.3s; }
+#send-btn { background:#28a745;color:white; } #send-btn:hover{background:#218838;}
+#reset-btn{background:#dc3545;color:white;} #reset-btn:hover{background:#c82333;}
+#voice-btn{background:#17a2b8;color:white;} #voice-btn:hover{background:#138496;}
+
+.suggestions { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.suggestion-btn { background:#17a2b8; color:white; border:none; padding:6px 12px; border-radius:20px; cursor:pointer; transition:0.3s; }
+.suggestion-btn:hover { background:#138496; }
+
+.floating-icon { position:absolute; width:50px; height:50px; border-radius:50%; background:#ffc107; opacity:0.6; animation: float 6s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0px) rotate(0deg);}50%{transform:translateY(-30px) rotate(180deg);} }
+
+</style>
+</head>
+<body>
+
+<div class="floating-icon" style="top:20px; left:30px;"></div>
+<div class="floating-icon" style="top:100px; right:40px;"></div>
+<div class="floating-icon" style="bottom:50px; left:50px;"></div>
+
+<div id="user-info">
+    <input type="text" id="user-name" placeholder="Enter your name" />
+    <button onclick="startChat()">Start Chat</button>
+</div>
+
+<div id="chat-container" style="display:none;">
+    <div class="suggestions">
+        {% for s in suggestions %}
+        <button class="suggestion-btn" onclick="sendSuggestion('{{s}}')">{{s}}</button>
+        {% endfor %}
+    </div>
+    <div id="chat-box"></div>
+    <div id="input-container">
+        <input type="text" id="message-input" placeholder="Type your message..." autofocus/>
+        <button id="send-btn">Send</button>
+        <button id="reset-btn" onclick="resetChat()">Reset</button>
+        <button id="voice-btn" onclick="startVoice()">🎤 Voice</button>
+    </div>
+</div>
+
+<script>
+let userName=''; 
+function startChat(){
+    const nameInput=document.getElementById('user-name');
+    if(nameInput.value.trim()===''){alert("Enter your name!"); return;}
+    userName=nameInput.value.trim();
+    document.getElementById('user-info').style.display='none';
+    document.getElementById('chat-container').style.display='flex';
+}
+
+const chatBox=document.getElementById('chat-box');
+const messageInput=document.getElementById('message-input');
+const sendBtn=document.getElementById('send-btn');
+sendBtn.addEventListener('click', sendMessage);
+messageInput.addEventListener('keypress', e=>{if(e.key==='Enter') sendMessage();});
+
+function addMessage(text,cls){
+    const div=document.createElement('div'); div.className='message '+cls;
+    if(cls==='bot'){ 
+        const avatar=document.createElement('span'); avatar.className='bot-avatar';
+        const textSpan=document.createElement('span'); textSpan.textContent=text;
+        div.appendChild(avatar); div.appendChild(textSpan);
+    } else { div.textContent=text; }
+    chatBox.appendChild(div); chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+function sendMessage(){
+    const message=messageInput.value.trim(); if(!message) return;
+    addMessage("👤 "+message,'user'); messageInput.value='';
+
+    const typingDiv=document.createElement('div'); typingDiv.className='message bot';
+    const avatar=document.createElement('span'); avatar.className='bot-avatar';
+    const dots=document.createElement('span'); dots.className='typing-dots';
+    dots.innerHTML='<span></span><span></span><span></span>';
+    typingDiv.appendChild(avatar); typingDiv.appendChild(dots);
+    chatBox.appendChild(typingDiv); chatBox.scrollTop=chatBox.scrollHeight;
+
+    fetch('/chat',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ message: message, name: userName })
+    }).then(res=>res.json()).then(data=>{
+        typingDiv.innerHTML=''; // remove typing dots
+        addMessage(data.response,'bot');
+        speakText(data.response); // text-to-speech
+    }).catch(err=>{
+        typingDiv.textContent="Error: Cannot reach server."; console.error(err);
+    });
+}
+
+function sendSuggestion(text){ messageInput.value=text; sendMessage(); }
+function resetChat(){ chatBox.innerHTML=''; }
+
+// --- Voice input/output ---
+function startVoice(){
+    if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert("Your browser does not support speech recognition."); return; }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US'; recognition.interimResults=false; recognition.maxAlternatives=1;
+    recognition.start();
+
+    recognition.onresult = function(event){
+        const spokenText = event.results[0][0].transcript;
+        messageInput.value = spokenText;
+        sendMessage();
+    }
+    recognition.onerror=function(e){ alert("Voice recognition error: "+e.error);}
+}
+
+// Text-to-speech
+function speakText(text){
+    if('speechSynthesis' in window){
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang='en-US'; window.speechSynthesis.speak(utter);
+    }
+}
+</script>
+</body>
+</html>
